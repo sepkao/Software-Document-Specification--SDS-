@@ -1,0 +1,839 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Requirements Specification — RIMS</title>
+<style>
+  :root {
+    --bg: #F4F5F2;
+    --surface: #FFFFFF;
+    --surface-alt: #EBEEE9;
+    --ink: #1B211E;
+    --ink-muted: #57615C;
+    --border: #DBE0DA;
+    --accent: #1B4B66;
+    --accent-soft: #E3EDF1;
+    --accent-ink: #0F3348;
+    --ok: #2F7A4F;
+    --ok-soft: #E4F2E9;
+    --warn: #92621A;
+    --warn-soft: #F5ECDC;
+    --shadow: 0 1px 2px rgba(20, 30, 28, 0.06), 0 8px 24px -12px rgba(20, 30, 28, 0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181A;
+      --surface: #1B2023;
+      --surface-alt: #22282B;
+      --ink: #E7E9E5;
+      --ink-muted: #9AA39C;
+      --border: #333A3D;
+      --accent: #7FB2CE;
+      --accent-soft: #1E2E36;
+      --accent-ink: #CFE6F2;
+      --ok: #74C08F;
+      --ok-soft: #1E2E27;
+      --warn: #D8A85C;
+      --warn-soft: #332A1B;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14181A; --surface: #1B2023; --surface-alt: #22282B; --ink: #E7E9E5;
+    --ink-muted: #9AA39C; --border: #333A3D; --accent: #7FB2CE; --accent-soft: #1E2E36;
+    --accent-ink: #CFE6F2; --ok: #74C08F; --ok-soft: #1E2E27; --warn: #D8A85C; --warn-soft: #332A1B;
+  }
+  :root[data-theme="light"] {
+    --bg: #F4F5F2; --surface: #FFFFFF; --surface-alt: #EBEEE9; --ink: #1B211E;
+    --ink-muted: #57615C; --border: #DBE0DA; --accent: #1B4B66; --accent-soft: #E3EDF1;
+    --accent-ink: #0F3348; --ok: #2F7A4F; --ok-soft: #E4F2E9; --warn: #92621A; --warn-soft: #F5ECDC;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Leelawadee UI', 'Sarabun', 'Noto Sans Thai', Tahoma, 'Segoe UI', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'JetBrains Mono', Consolas, 'SFMono-Regular', Menlo, monospace; }
+
+  a { color: var(--accent); }
+
+  .shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 48px;
+    padding: 0 28px 96px;
+  }
+  @media (max-width: 880px) {
+    .shell { grid-template-columns: 1fr; }
+  }
+
+  /* Cover */
+  .cover {
+    padding: 64px 28px 48px;
+    border-bottom: 1px solid var(--border);
+    background:
+      linear-gradient(180deg, var(--accent-soft), transparent 70%);
+  }
+  .cover-inner { max-width: 1180px; margin: 0 auto; }
+  .eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin: 0 0 14px;
+  }
+  .cover h1 {
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    line-height: 1.25;
+    margin: 0 0 10px;
+    text-wrap: balance;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .cover .subtitle {
+    font-size: 1.05rem;
+    color: var(--ink-muted);
+    margin: 0 0 32px;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .meta-cell {
+    background: var(--surface);
+    padding: 14px 18px;
+  }
+  .meta-cell .label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .meta-cell .value { font-weight: 600; }
+  .meta-cell .value.small { font-weight: 500; font-size: 0.92rem; }
+
+  /* Sidebar nav */
+  nav.toc {
+    position: sticky;
+    top: 28px;
+    align-self: start;
+    padding-top: 40px;
+    font-size: 0.88rem;
+  }
+  nav.toc .toc-title {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; }
+  nav.toc > ol > li { margin-bottom: 6px; }
+  nav.toc a {
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 5px 0;
+    border-left: 2px solid transparent;
+    padding-left: 10px;
+    opacity: 0.82;
+  }
+  nav.toc a:hover { opacity: 1; border-left-color: var(--accent); color: var(--accent); }
+  nav.toc ol ol { margin: 2px 0 6px 10px; }
+  nav.toc ol ol a { font-size: 0.84rem; opacity: 0.66; padding: 3px 0 3px 10px; }
+
+  /* Main content */
+  main { min-width: 0; padding-top: 40px; }
+  section { margin-bottom: 56px; scroll-margin-top: 20px; }
+  section h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0 0 6px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    text-wrap: balance;
+  }
+  section h2 .num { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .section-rule {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0 28px;
+  }
+  h3 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    margin: 32px 0 12px;
+    scroll-margin-top: 20px;
+  }
+  h3 .num { color: var(--accent); margin-right: 6px; font-variant-numeric: tabular-nums; }
+  p { margin: 0 0 14px; max-width: 68ch; }
+  ul, ol.plain { margin: 0 0 14px; padding-left: 22px; max-width: 68ch; }
+  li { margin-bottom: 6px; }
+
+  .lead {
+    font-size: 1.02rem;
+    color: var(--ink-muted);
+    max-width: 68ch;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin: 0 0 22px; box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; background: var(--surface); }
+  thead th {
+    text-align: left;
+    background: var(--surface-alt);
+    color: var(--ink-muted);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface-alt); }
+  td.id, th.id-col { white-space: nowrap; }
+  .req-id {
+    font-family: 'JetBrains Mono', Consolas, 'SFMono-Regular', Menlo, monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border-radius: 5px;
+    padding: 2px 7px;
+    display: inline-block;
+  }
+
+  /* Use case description cards */
+  .uc-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+    overflow: hidden;
+  }
+  .uc-card-head {
+    padding: 14px 20px;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .uc-card-head .req-id { background: var(--surface); }
+  .uc-card-head .uc-title { font-weight: 700; color: var(--accent-ink); }
+  .uc-card dl { margin: 0; display: grid; grid-template-columns: 148px 1fr; }
+  .uc-card dt {
+    padding: 12px 20px;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    border-top: 1px solid var(--border);
+    background: var(--surface-alt);
+  }
+  .uc-card dd {
+    margin: 0;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 640px) {
+    .uc-card dl { grid-template-columns: 1fr; }
+    .uc-card dt { border-bottom: none; padding-bottom: 4px; }
+    .uc-card dd { padding-top: 0; }
+  }
+
+  /* Callouts */
+  .callout {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 0 0 22px;
+    font-size: 0.95rem;
+  }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout .callout-label {
+    font-weight: 700;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .callout.warn .callout-label { color: var(--warn); }
+
+  .pill {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  /* Diagram */
+  .diagram-wrap {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    overflow-x: auto;
+    margin-bottom: 14px;
+  }
+  .diagram-wrap svg { display: block; margin: 0 auto; min-width: 640px; }
+  .diagram-caption { font-size: 0.85rem; color: var(--ink-muted); text-align: center; margin: 0 0 26px; }
+
+  svg text { font-family: 'Leelawadee UI', 'Sarabun', 'Noto Sans Thai', Tahoma, sans-serif; }
+
+  footer {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px 28px 60px;
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media print {
+    nav.toc { display: none; }
+    .shell { grid-template-columns: 1fr; }
+    .cover { background: none; }
+    section { break-inside: avoid-page; }
+    .table-wrap, .uc-card, .diagram-wrap { box-shadow: none; }
+  }
+</style>
+
+<div class="cover">
+  <div class="cover-inner">
+    <p class="eyebrow">Software Requirements Specification · เอกสารข้อกำหนดซอฟต์แวร์</p>
+    <h1>ระบบบริหารจัดการคลังวัตถุดิบร้านชาบู</h1>
+    <p class="subtitle">Restaurant Ingredient Inventory Management System (RIMS) — Shabu Ingredient Inventory Management System</p>
+    <div class="meta-grid">
+      <div class="meta-cell">
+        <div class="label">เวอร์ชันเอกสาร</div>
+        <div class="value">1.0</div>
+      </div>
+      <div class="meta-cell">
+        <div class="label">วันที่จัดทำ</div>
+        <div class="value">14 กรกฎาคม 2569</div>
+      </div>
+
+      <div class="meta-cell">
+        <div class="label">ผู้จัดทำ</div>
+        <div class="value small">ณัฐวุฒิ  แก่นเสา 67021736<br>ศิวกร สว่างอุระ 67022232<br>ชลกร นวลบุญ 67021589</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+  <nav class="toc" aria-label="สารบัญ">
+    <div class="toc-title">สารบัญ</div>
+    <ol>
+      <li><a href="#intro">1. บทนำ</a>
+        <ol>
+          <li><a href="#intro-purpose">1.1 วัตถุประสงค์ของเอกสาร</a></li>
+          <li><a href="#intro-scope">1.2 ขอบเขตของผลิตภัณฑ์</a></li>
+          <li><a href="#intro-defs">1.3 คำนิยามและคำย่อ</a></li>
+        </ol>
+      </li>
+      <li><a href="#overview">2. ภาพรวมของระบบ</a>
+        <ol>
+          <li><a href="#overview-perspective">2.1 มุมมองผลิตภัณฑ์</a></li>
+          <li><a href="#overview-users">2.2 กลุ่มผู้ใช้งาน</a></li>
+          <li><a href="#overview-env">2.3 สภาพแวดล้อมการทำงาน</a></li>
+          <li><a href="#overview-constraints">2.4 ข้อจำกัด</a></li>
+          <li><a href="#overview-assumptions">2.5 ข้อสมมติฐานและการพึ่งพา</a></li>
+        </ol>
+      </li>
+      <li><a href="#diagram">3. แผนภาพ Use Case</a></li>
+      <li><a href="#fr">4. ความต้องการเชิงฟังก์ชัน</a>
+        <ol>
+          <li><a href="#fr-staff">4.1 พนักงาน</a></li>
+          <li><a href="#fr-cashier">4.2 แคชเชียร์</a></li>
+          <li><a href="#fr-owner">4.3 เจ้าของร้าน/แอดมิน</a></li>
+          <li><a href="#fr-customer">4.4 ลูกค้า</a></li>
+          <li><a href="#fr-system">4.5 ระบบ/Timer &amp; AI</a></li>
+        </ol>
+      </li>
+      <li><a href="#nfr">5. ความต้องการที่ไม่ใช่เชิงฟังก์ชัน</a></li>
+      <li><a href="#uc-detail">6. รายละเอียด Use Case สำคัญ</a></li>
+      <li><a href="#data">7. ความต้องการด้านข้อมูล</a></li>
+      <li><a href="#tech">8. เทคโนโลยีที่ใช้พัฒนา</a></li>
+      <li><a href="#revisions">9. ประวัติการแก้ไขเอกสาร</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section id="intro">
+      <h2><span class="num">1.</span> บทนำ</h2>
+      <div class="section-rule"></div>
+
+      <h3 id="intro-purpose"><span class="num">1.1</span>วัตถุประสงค์ของเอกสาร</h3>
+      <p>เอกสารฉบับนี้จัดทำขึ้นเพื่อระบุความต้องการเชิงฟังก์ชันและไม่ใช่เชิงฟังก์ชันของ "ระบบบริหารจัดการคลังวัตถุดิบร้านชาบู (RIMS)" อย่างชัดเจน สำหรับใช้เป็นแนวทางในการออกแบบ พัฒนา และทดสอบระบบ รวมถึงใช้เป็นเอกสารอ้างอิงร่วมกันระหว่างผู้จัดทำโครงการและที่ปรึกษาโครงการตลอดระยะเวลาดำเนินงาน</p>
+
+      <h3 id="intro-scope"><span class="num">1.2</span>ขอบเขตของผลิตภัณฑ์</h3>
+      <p>RIMS เป็นเว็บแอปพลิเคชันสำหรับร้านอาหารประเภทชาบู ทำหน้าที่บริหารคลังวัตถุดิบตามหลัก FIFO (First In First Out) ควบคู่กับระบบสั่งอาหารผ่านการสแกน QR Code ประจำโต๊ะ ระบบแบ่งสิทธิ์การใช้งานตามบทบาทของผู้ใช้ 5 ประเภท ตัดวัตถุดิบออกจากคลังโดยอัตโนมัติเมื่อออเดอร์ได้รับการยืนยัน แจ้งเตือนเมื่อวัตถุดิบใกล้หมดอายุหรือมีปริมาณต่ำกว่าเกณฑ์ และมีฟีเจอร์ผู้ช่วยอัจฉริยะ (AI) ช่วยแนะนำการเตรียมวัตถุดิบประจำวันและปริมาณการสั่งซื้อในรอบถัดไป โดยมีเป้าหมายหลักเพื่อลดต้นทุนจมจากวัตถุดิบเสื่อมสภาพ (Food Waste) และเพิ่มความแม่นยำในการบริหารสต็อก</p>
+
+      <h3 id="intro-defs"><span class="num">1.3</span>คำนิยามและคำย่อ</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:160px">คำ/คำย่อ</th><th>ความหมาย</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mono">FIFO</span></td><td>First In First Out — หลักการนำวัตถุดิบที่รับเข้าก่อนออกใช้งานก่อน โดยยึดตามล็อตและวันหมดอายุ</td></tr>
+            <tr><td>ล็อต (Lot)</td><td>1 รอบการรับวัตถุดิบเข้าคลัง ประกอบด้วย lot header 1 รายการ และ line item ของวัตถุดิบย่อยได้หลายชนิด</td></tr>
+            <tr><td>ไม่สด</td><td>สถานะของวัตถุดิบที่พ้นวันหมดอายุแล้ว (เดิมเรียก "ของเสีย" — เปลี่ยนชื่อเพื่อสื่อว่ายังมีมูลค่าที่นำไปใช้ต่อได้ เช่น ทำปุ๋ย/อาหารสัตว์)</td></tr>
+            <tr><td>Grace period</td><td>ระยะเวลาผ่อนผัน 1 นาทีหลังลูกค้ากดยืนยันสั่งอาหาร ที่ยังสามารถยกเลิกได้ก่อนระบบตัดสต็อกจริง</td></tr>
+            <tr><td>Race condition</td><td>สถานการณ์ที่มีหลายออเดอร์พยายามตัดวัตถุดิบชิ้นสุดท้ายพร้อมกัน ระบบต้องมีกลไกป้องกันไม่ให้สต็อกติดลบ</td></tr>
+            <tr><td><span class="mono">RBAC</span></td><td>Role-Based Access Control — การกำหนดสิทธิ์การเข้าถึงระบบตามบทบาทผู้ใช้งานที่กำหนดไว้ตายตัว</td></tr>
+            <tr><td><span class="mono">FR</span> / <span class="mono">NFR</span></td><td>Functional Requirement / Non-Functional Requirement — ความต้องการเชิงฟังก์ชัน / ไม่ใช่เชิงฟังก์ชัน</td></tr>
+            <tr><td><span class="mono">UC</span></td><td>Use Case — กรณีการใช้งานของระบบ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="overview">
+      <h2><span class="num">2.</span> ภาพรวมของระบบ</h2>
+      <div class="section-rule"></div>
+
+      <h3 id="overview-perspective"><span class="num">2.1</span>มุมมองผลิตภัณฑ์</h3>
+      <p>RIMS เป็นระบบใหม่แบบ standalone ไม่ได้เชื่อมต่อหรือแทนที่ระบบ POS/ERP เดิมที่ร้านอาจมีอยู่ ประกอบด้วยส่วนติดต่อผู้ใช้งานสำหรับ 4 บทบาทที่ต้องเข้าสู่ระบบ (พนักงาน, แคชเชียร์, เจ้าของร้าน/แอดมิน) และหน้าเว็บสาธารณะสำหรับลูกค้าที่เข้าถึงผ่านการสแกน QR Code โดยไม่ต้องลงทะเบียน ระบบเบื้องหลังทำงานอัตโนมัติผ่านกลไก Timer/Trigger สำหรับการตัดสต็อก การแจ้งเตือน และการประมวลผล AI</p>
+
+      <h3 id="overview-users"><span class="num">2.2</span>กลุ่มผู้ใช้งาน (User Classes)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:170px">บทบาท (Actor)</th><th>ลักษณะการใช้งาน</th></tr></thead>
+          <tbody>
+            <tr><td><strong>พนักงาน</strong></td><td>รับวัตถุดิบเข้าคลัง โอนย้ายวัตถุดิบระหว่างที่จัดเก็บ ดูจำนวนจานที่ทำได้ และดูออเดอร์เพื่อจัดเตรียม/เสิร์ฟ ใช้งานหลังบ้านเป็นหลัก</td></tr>
+            <tr><td><strong>แคชเชียร์</strong></td><td>บริหารวงจรการใช้งานโต๊ะ (เปิด/ปิดโต๊ะ) และติดตามสถานะโต๊ะแบบเรียลไทม์</td></tr>
+            <tr><td><strong>เจ้าของร้าน/แอดมิน</strong></td><td>กำกับดูแลภาพรวมทั้งระบบ ตั้งค่าเกณฑ์ต่าง ๆ จัดการเมนูและสิทธิ์ผู้ใช้ ตรวจสอบรายงานและคำแนะนำจาก AI</td></tr>
+            <tr><td><strong>ลูกค้า</strong></td><td>ใช้งานแบบไม่ระบุตัวตน (anonymous) ผ่านการสแกน QR Code เพื่อดูเมนูและสั่งอาหาร ใช้งานเพียงครั้งเดียวต่อรอบการนั่งโต๊ะ</td></tr>
+            <tr><td><strong>ระบบ/Timer</strong></td><td>actor อัตโนมัติที่ไม่มีผู้ใช้งานควบคุมโดยตรง ทำหน้าที่ยืนยันออเดอร์ ตัดสต็อก แจ้งเตือน และประมวลผล AI ตามเงื่อนไขที่กำหนด</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="overview-env"><span class="num">2.3</span>สภาพแวดล้อมการทำงาน</h3>
+      <p>ระบบเป็นเว็บแอปพลิเคชันที่เข้าถึงผ่านเบราว์เซอร์ ฝั่งลูกค้าต้องรองรับการแสดงผลบนหน้าจอมือถือเป็นหลัก (สแกน QR แล้วเปิดผ่านมือถือ) ฝั่งพนักงาน/แคชเชียร์/เจ้าของร้านสามารถใช้งานผ่านแท็บเล็ตหรือคอมพิวเตอร์หน้าร้าน</p>
+
+      <h3 id="overview-constraints"><span class="num">2.4</span>ข้อจำกัด (Constraints)</h3>
+      <ul>
+        <li>ไม่มีการเชื่อมต่อระบบสั่งซื้อกับซัพพลายเออร์โดยตรง (ไม่มี auto-PO) — คำแนะนำสั่งซื้อจาก AI เป็นเพียงข้อมูลประกอบการตัดสินใจของเจ้าของร้านเท่านั้น</li>
+        <li>เกณฑ์แจ้งเตือนสต็อกต่ำเป็นตัวเลขคงที่ (static) ที่เจ้าของร้านกำหนดเอง ไม่ใช่ค่าที่ระบบคำนวณแบบพลวัต (dynamic)</li>
+        <li>บัญชีผู้ใช้งานของพนักงาน แคชเชียร์ และแอดมิน สร้างโดยเจ้าของร้าน/แอดมินเท่านั้น ไม่มีหน้าสมัครสมาชิกสาธารณะ</li>
+        <li>ลูกค้าไม่ต้องลงทะเบียนหรือเข้าสู่ระบบเพื่อสั่งอาหาร</li>
+      </ul>
+
+      <h3 id="overview-assumptions"><span class="num">2.5</span>ข้อสมมติฐานและการพึ่งพา</h3>
+      <div class="callout warn">
+        <div class="callout-label">สมมติฐานที่ตั้งไว้เพื่อความเรียบง่ายของสโคป</div>
+        วัตถุดิบประเภทผักที่รับเข้าตู้แช่เย็นถือว่าพร้อมเสิร์ฟทันที ไม่ต้องผ่านขั้นตอนโอนย้ายซ้ำเหมือนเนื้อ (มีเพียงเนื้อเท่านั้นที่ต้องโอนย้ายจากตู้แช่แข็งมายังตู้แช่เย็นด้วยตนเอง) และระยะเวลาผ่อนผัน (grace period) 1 นาทีที่ใช้ทั้งตอนยืนยันออเดอร์และตอนหมดอายุ QR Code ถือเป็นค่าคงที่เดียวกันทั้งระบบ
+      </div>
+      <ul>
+        <li>ระบบพึ่งพาความแม่นยำของข้อมูลยอดใช้วัตถุดิบย้อนหลังสำหรับการคำนวณคำแนะนำของ AI (thaw-prep และ procurement) — หากข้อมูลย้อนหลังไม่เพียงพอ ระบบต้องแจ้งตรง ๆ ว่ายังแนะนำไม่ได้ แทนการประมาณค่าที่ไม่มีมูลฐาน</li>
+        <li>ระบบพึ่งพาการยืนยันของพนักงาน/เจ้าของร้านในการรับข้อมูลจริง เช่น จำนวนที่โอนย้ายจริง หรือการยืนยันวัตถุดิบไม่สดที่ AI ตรวจพบ ระบบ AI ทำหน้าที่เสนอแนะเท่านั้น ไม่ตัดสินใจแทนมนุษย์ในจุดที่มีผลต่อทรัพย์สินโดยตรง</li>
+      </ul>
+    </section>
+
+    <section id="diagram">
+      <h2><span class="num">3.</span> แผนภาพ Use Case</h2>
+      <div class="section-rule"></div>
+      <p class="lead">ภาพรวมความสัมพันธ์ระหว่างผู้ใช้งานทั้ง 5 บทบาทกับกลุ่ม Use Case หลักของระบบ รายละเอียดความต้องการเชิงฟังก์ชันแบบเต็มอยู่ในหัวข้อ 4</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 920 640" role="img" aria-label="แผนภาพ Use Case ของระบบ RIMS">
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 z" fill="var(--ink-muted)"></path>
+            </marker>
+          </defs>
+          <rect x="200" y="40" width="560" height="560" rx="14" fill="none" stroke="var(--border)" stroke-width="1.5"></rect>
+          <text x="480" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink-muted)">ระบบ RIMS</text>
+
+          <!-- Actors: left -->
+          <g fill="none" stroke="var(--ink)" stroke-width="2">
+            <circle cx="70" cy="98" r="11" fill="var(--surface)"></circle>
+            <line x1="70" y1="109" x2="70" y2="150"></line>
+            <line x1="50" y1="122" x2="90" y2="122"></line>
+            <line x1="70" y1="150" x2="52" y2="176"></line>
+            <line x1="70" y1="150" x2="88" y2="176"></line>
+          </g>
+          <text x="70" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">ลูกค้า</text>
+
+          <g fill="none" stroke="var(--ink)" stroke-width="2">
+            <circle cx="70" cy="258" r="11" fill="var(--surface)"></circle>
+            <line x1="70" y1="269" x2="70" y2="310"></line>
+            <line x1="50" y1="282" x2="90" y2="282"></line>
+            <line x1="70" y1="310" x2="52" y2="336"></line>
+            <line x1="70" y1="310" x2="88" y2="336"></line>
+          </g>
+          <text x="70" y="356" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">พนักงาน</text>
+
+          <g fill="none" stroke="var(--ink)" stroke-width="2">
+            <circle cx="70" cy="430" r="11" fill="var(--surface)"></circle>
+            <line x1="70" y1="441" x2="70" y2="482"></line>
+            <line x1="50" y1="454" x2="90" y2="454"></line>
+            <line x1="70" y1="482" x2="52" y2="508"></line>
+            <line x1="70" y1="482" x2="88" y2="508"></line>
+          </g>
+          <text x="70" y="528" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">แคชเชียร์</text>
+
+          <!-- Actors: right -->
+          <g fill="none" stroke="var(--ink)" stroke-width="2">
+            <circle cx="852" cy="98" r="11" fill="var(--surface)"></circle>
+            <line x1="852" y1="109" x2="852" y2="150"></line>
+            <line x1="832" y1="122" x2="872" y2="122"></line>
+            <line x1="852" y1="150" x2="834" y2="176"></line>
+            <line x1="852" y1="150" x2="870" y2="176"></line>
+          </g>
+          <text x="852" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">เจ้าของร้าน/แอดมิน</text>
+
+          <g fill="none" stroke="var(--ink)" stroke-width="2">
+            <circle cx="852" cy="440" r="11" fill="var(--surface)"></circle>
+            <line x1="852" y1="451" x2="852" y2="492"></line>
+            <line x1="832" y1="464" x2="872" y2="464"></line>
+            <line x1="852" y1="492" x2="834" y2="518"></line>
+            <line x1="852" y1="492" x2="870" y2="518"></line>
+          </g>
+          <text x="852" y="538" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">ระบบ/Timer</text>
+
+          <!-- Use case ellipses: left cluster -->
+          <g font-size="11.5" fill="var(--ink)">
+            <ellipse cx="335" cy="100" rx="120" ry="27" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"></ellipse>
+            <text x="335" y="104" text-anchor="middle">สแกน QR สั่งอาหาร</text>
+
+            <ellipse cx="335" cy="165" rx="120" ry="27" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"></ellipse>
+            <text x="335" y="169" text-anchor="middle">ค้นเมนูด้วย Semantic Search</text>
+
+            <ellipse cx="335" cy="245" rx="120" ry="27" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"></ellipse>
+            <text x="335" y="249" text-anchor="middle">รับล็อตวัตถุดิบใหม่</text>
+
+            <ellipse cx="335" cy="310" rx="120" ry="27" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"></ellipse>
+            <text x="335" y="314" text-anchor="middle">โอนย้ายเข้าตู้แช่เย็น</text>
+
+            <ellipse cx="335" cy="375" rx="120" ry="27" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"></ellipse>
+            <text x="335" y="379" text-anchor="middle">ดูจำนวนจานที่ทำได้</text>
+
+            <ellipse cx="335" cy="440" rx="120" ry="27" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"></ellipse>
+            <text x="335" y="444" text-anchor="middle">ดูออเดอร์ที่ยืนยันแล้ว</text>
+
+            <ellipse cx="335" cy="510" rx="120" ry="27" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"></ellipse>
+            <text x="335" y="514" text-anchor="middle">เปิดโต๊ะ (Check-in)</text>
+
+            <ellipse cx="335" cy="575" rx="120" ry="27" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"></ellipse>
+            <text x="335" y="579" text-anchor="middle">ปิดโต๊ะ (Check-out)</text>
+          </g>
+
+          <!-- Use case ellipses: right cluster -->
+          <g font-size="11.5" fill="var(--ink)">
+            <ellipse cx="620" cy="100" rx="118" ry="27" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"></ellipse>
+            <text x="620" y="104" text-anchor="middle">Dashboard ต้นทุน/กำไร</text>
+
+            <ellipse cx="620" cy="165" rx="118" ry="27" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"></ellipse>
+            <text x="620" y="169" text-anchor="middle">จัดการเมนู &amp; สิทธิ์ผู้ใช้</text>
+
+            <ellipse cx="620" cy="230" rx="118" ry="27" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"></ellipse>
+            <text x="620" y="234" text-anchor="middle">คำแนะนำสั่งซื้อ (AI)</text>
+
+            <ellipse cx="620" cy="330" rx="118" ry="32" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"></ellipse>
+            <text x="620" y="326" text-anchor="middle">ยืนยันออเดอร์ +</text>
+            <text x="620" y="340" text-anchor="middle">ตัด FIFO อัตโนมัติ</text>
+
+            <ellipse cx="620" cy="420" rx="118" ry="27" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"></ellipse>
+            <text x="620" y="424" text-anchor="middle">แจ้งเตือนสต็อกต่ำ/ไม่สด</text>
+
+            <ellipse cx="620" cy="490" rx="118" ry="27" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"></ellipse>
+            <text x="620" y="494" text-anchor="middle">พิมพ์ QR Code</text>
+          </g>
+
+          <!-- actor connectors: customer -->
+          <g stroke="var(--ink-muted)" stroke-width="1.2" fill="none">
+            <line x1="88" y1="150" x2="215" y2="105"></line>
+            <line x1="88" y1="150" x2="215" y2="165"></line>
+            <!-- staff -->
+            <line x1="88" y1="310" x2="215" y2="245"></line>
+            <line x1="88" y1="310" x2="215" y2="310"></line>
+            <line x1="88" y1="310" x2="215" y2="375"></line>
+            <line x1="88" y1="310" x2="215" y2="440"></line>
+            <!-- cashier -->
+            <line x1="88" y1="482" x2="215" y2="510"></line>
+            <line x1="88" y1="482" x2="215" y2="575"></line>
+            <!-- owner -->
+            <line x1="834" y1="150" x2="738" y2="105"></line>
+            <line x1="834" y1="150" x2="738" y2="165"></line>
+            <line x1="834" y1="150" x2="738" y2="230"></line>
+            <!-- system -->
+            <line x1="834" y1="492" x2="738" y2="330"></line>
+            <line x1="834" y1="492" x2="738" y2="420"></line>
+            <line x1="834" y1="492" x2="738" y2="490"></line>
+          </g>
+
+          <!-- include relations -->
+          <g stroke="var(--accent)" stroke-width="1.3" stroke-dasharray="4 4" fill="none" marker-end="url(#arrow)">
+            <path d="M 420,110 C 500,160 500,260 502,318"></path>
+            <path d="M 420,510 C 500,505 500,498 502,492"></path>
+          </g>
+          <text x="470" y="230" font-size="10.5" fill="var(--accent)" transform="rotate(90 470 230)" text-anchor="middle">«include»</text>
+          <text x="470" y="480" font-size="10.5" fill="var(--accent)" text-anchor="middle">«include»</text>
+        </svg>
+      </div>
+      <p class="diagram-caption">แผนภาพแสดงกลุ่ม Use Case หลัก 14 รายการ (จากทั้งหมด 36 ข้อกำหนดในหัวข้อ 4) เส้นประคือความสัมพันธ์แบบ «include» ระหว่าง Use Case</p>
+    </section>
+
+    <section id="fr">
+      <h2><span class="num">4.</span> ความต้องการเชิงฟังก์ชัน (Functional Requirements)</h2>
+      <div class="section-rule"></div>
+
+      <h3 id="fr-staff"><span class="num">4.1</span>พนักงาน (Staff)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="id-col">รหัส</th><th>รายละเอียด</th></tr></thead>
+          <tbody>
+            <tr><td class="id"><span class="req-id">FR-01</span></td><td>ระบบต้องให้พนักงานเข้าสู่ระบบด้วยบัญชีที่เจ้าของร้าน/แอดมินสร้างไว้ล่วงหน้า</td></tr>
+            <tr><td class="id"><span class="req-id">FR-02</span></td><td>ระบบต้องให้พนักงานสร้างล็อตรับวัตถุดิบใหม่ และเพิ่มรายการวัตถุดิบย่อยได้หลายชนิดภายในล็อตเดียวกัน (ชื่อวัตถุดิบพร้อมระบบช่วยแนะนำชื่อ, จำนวน/หน่วย, ที่จัดเก็บ, ต้นทุนต่อหน่วย)</td></tr>
+            <tr><td class="id"><span class="req-id">FR-03</span></td><td>ระบบต้องบันทึกการยืนยันรับของทั้งล็อตเป็นธุรกรรมเดียว (atomic) เพื่อป้องกันข้อมูลบันทึกไม่ครบหากเกิดข้อผิดพลาดระหว่างทาง</td></tr>
+            <tr><td class="id"><span class="req-id">FR-04</span></td><td>ระบบต้องให้พนักงานโอนย้ายวัตถุดิบจากตู้แช่แข็งไปยังตู้แช่เย็นด้วยตนเอง โดยระบุจำนวนที่ดึงออกจริง</td></tr>
+            <tr><td class="id"><span class="req-id">FR-05</span></td><td>ระบบต้องแสดงจำนวนจานสูงสุดที่ยังทำได้แบบเรียลไทม์ โดยคำนวณจากปริมาณวัตถุดิบคงเหลือในตู้แช่เย็นเทียบกับขนาดพอร์ชั่นมาตรฐานต่อจาน</td></tr>
+            <tr><td class="id"><span class="req-id">FR-06</span></td><td>ระบบต้องแสดงรายการออเดอร์ที่ได้รับการยืนยันแล้วให้พนักงานใช้จัดเตรียมและเสิร์ฟอาหาร</td></tr>
+            <tr><td class="id"><span class="req-id">FR-07</span></td><td>ระบบต้องแจ้งเตือนพนักงานเมื่อปริมาณวัตถุดิบในตู้แช่เย็นต่ำกว่าเกณฑ์ที่กำหนด</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="fr-cashier"><span class="num">4.2</span>พนักงานแคชเชียร์ (Cashier)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="id-col">รหัส</th><th>รายละเอียด</th></tr></thead>
+          <tbody>
+            <tr><td class="id"><span class="req-id">FR-08</span></td><td>ระบบต้องให้แคชเชียร์เข้าสู่ระบบด้วยบัญชีที่เจ้าของร้าน/แอดมินสร้างไว้ล่วงหน้า</td></tr>
+            <tr><td class="id"><span class="req-id">FR-09</span></td><td>ระบบต้องแสดงสถานะโต๊ะแบบเรียลไทม์ (ว่าง / มีลูกค้า / ใกล้หมดเวลา / หมดเวลา / รอเก็บโต๊ะ)</td></tr>
+            <tr><td class="id"><span class="req-id">FR-10</span></td><td>ระบบต้องให้แคชเชียร์เปิดโต๊ะ (ขอ QR Code ใหม่) เมื่อลูกค้ามานั่ง พร้อมสั่งพิมพ์ QR และเริ่มนับเวลาใช้งานอัตโนมัติ</td></tr>
+            <tr><td class="id"><span class="req-id">FR-11</span></td><td>ระบบต้องให้แคชเชียร์ปิดโต๊ะได้ทั้งกรณีลูกค้าเช็คบิลก่อนเวลา และรองรับการปิดโต๊ะอัตโนมัติเมื่อครบเวลาใช้งาน</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="fr-owner"><span class="num">4.3</span>เจ้าของร้าน/ผู้ดูแลระบบ (Owner/Admin)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="id-col">รหัส</th><th>รายละเอียด</th></tr></thead>
+          <tbody>
+            <tr><td class="id"><span class="req-id">FR-12</span></td><td>ระบบต้องแสดง Dashboard สรุปยอดขาย ต้นทุน กำไร และมูลค่าวัตถุดิบไม่สดรายสัปดาห์</td></tr>
+            <tr><td class="id"><span class="req-id">FR-13</span></td><td>ระบบต้องให้เจ้าของร้าน/แอดมินเพิ่ม แก้ไข และลบข้อมูลเมนูอาหารได้</td></tr>
+            <tr><td class="id"><span class="req-id">FR-14</span></td><td>ระบบต้องให้เจ้าของร้าน/แอดมินสร้างบัญชีผู้ใช้งานและกำหนดสิทธิ์การเข้าถึงตามบทบาทที่กำหนดไว้ตายตัว (Staff / Cashier / Owner-Admin)</td></tr>
+            <tr><td class="id"><span class="req-id">FR-15</span></td><td>ระบบต้องแสดงประวัติการเคลื่อนไหวของคลังวัตถุดิบทั้งหมด (รับเข้า / โอนย้าย / ตัดออก / ปรับปรุง)</td></tr>
+            <tr><td class="id"><span class="req-id">FR-16</span></td><td>ระบบต้องบันทึกและแสดงบันทึกการทำงานของระบบ (System Log) แยกต่างหากจากประวัติการเคลื่อนไหวคลัง</td></tr>
+            <tr><td class="id"><span class="req-id">FR-17</span></td><td>ระบบต้องให้เจ้าของร้าน/แอดมินตั้งเกณฑ์แจ้งเตือนปริมาณต่ำ (reorder threshold) เป็นตัวเลขคงที่ต่อวัตถุดิบแต่ละชนิดได้</td></tr>
+            <tr><td class="id"><span class="req-id">FR-18</span></td><td>ระบบต้องแสดงรายการวัตถุดิบที่ไม่สดแล้ว และให้เจ้าของร้าน/แอดมินตรวจสอบ/ยืนยันรายการที่ AI ตรวจพบว่าอาจไม่สด</td></tr>
+            <tr><td class="id"><span class="req-id">FR-19</span></td><td>ระบบต้องแสดงคำแนะนำปริมาณวัตถุดิบที่ควรสั่งซื้อในรอบถัดไป พร้อมตัวเลขที่คำนวณจากข้อมูลย้อนหลัง</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="fr-customer"><span class="num">4.4</span>ลูกค้า (Customer)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="id-col">รหัส</th><th>รายละเอียด</th></tr></thead>
+          <tbody>
+            <tr><td class="id"><span class="req-id">FR-20</span></td><td>ระบบต้องให้ลูกค้าสแกน QR Code ประจำโต๊ะเพื่อดูเมนูและสั่งอาหารได้โดยไม่ต้องลงทะเบียน</td></tr>
+            <tr><td class="id"><span class="req-id">FR-21</span></td><td>ระบบต้องให้ลูกค้าสั่งอาหารซ้ำได้ไม่จำกัดจำนวนครั้งภายในรอบการใช้งานโต๊ะเดียวกัน</td></tr>
+            <tr><td class="id"><span class="req-id">FR-22</span></td><td>ระบบต้องให้ลูกค้าค้นหาเมนูด้วยคำอธิบายความหมาย (semantic search) แทนการพิมพ์ชื่อเมนูตรง ๆ</td></tr>
+            <tr><td class="id"><span class="req-id">FR-23</span></td><td>ระบบต้องแจ้งเตือนลูกค้าเมื่อใกล้หมดเวลาใช้งานโต๊ะ (ก่อนหมดเวลาจริงประมาณ 5 นาที) และเมื่อหมดเวลาแล้ว</td></tr>
+            <tr><td class="id"><span class="req-id">FR-24</span></td><td>ระบบต้องแจ้งเตือนลูกค้าทันทีหากเมนูที่เลือกมีวัตถุดิบไม่เพียงพอ ณ ขณะสั่ง</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="fr-system"><span class="num">4.5</span>ระบบอัตโนมัติและผู้ช่วยอัจฉริยะ (System/Timer &amp; AI)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="id-col">รหัส</th><th>รายละเอียด</th></tr></thead>
+          <tbody>
+            <tr><td class="id"><span class="req-id">FR-25</span></td><td>ระบบต้องยืนยันออเดอร์โดยอัตโนมัติเมื่อครบระยะเวลาผ่อนผัน 1 นาทีหลังลูกค้ากดยืนยันสั่ง แล้วตัดวัตถุดิบตามหลัก FIFO ทันที (ตัดจากล็อตที่ใกล้หมดอายุที่สุดก่อน)</td></tr>
+            <tr><td class="id"><span class="req-id">FR-26</span></td><td>ระบบต้องป้องกันการตัดสต็อกซ้ำซ้อนเมื่อมีหลายออเดอร์แย่งวัตถุดิบชิ้นสุดท้ายพร้อมกัน โดยใช้หลัก "ยืนยันก่อนได้ก่อน" และแจ้งเตือนออเดอร์ที่แพ้ว่าสินค้าหมด</td></tr>
+            <tr><td class="id"><span class="req-id">FR-27</span></td><td>ระบบต้องยกเลิกออเดอร์ที่ยังค้างรอยืนยันโดยอัตโนมัติเมื่อ QR หมดอายุ พร้อมคืนสต็อกให้ทันที โดยไม่กระทบออเดอร์ที่ยืนยันไปแล้วก่อนหน้า</td></tr>
+            <tr><td class="id"><span class="req-id">FR-28</span></td><td>ระบบต้องตัดวัตถุดิบเข้าสถานะ "ไม่สด" โดยอัตโนมัติเมื่อพ้นวันหมดอายุที่บันทึกไว้</td></tr>
+            <tr><td class="id"><span class="req-id">FR-29</span></td><td>ระบบต้องแจ้งเตือนอัตโนมัติเมื่อวัตถุดิบชนิดใดชนิดหนึ่งต่ำกว่าเกณฑ์ที่ตั้งไว้ และเมื่อตู้แช่เย็นต่ำกว่าเกณฑ์</td></tr>
+            <tr><td class="id"><span class="req-id">FR-30</span></td><td>ระบบต้องพิมพ์ QR Code ประจำโต๊ะโดยอัตโนมัติทุกครั้งที่แคชเชียร์เปิดโต๊ะใหม่</td></tr>
+            <tr><td class="id"><span class="req-id">FR-31</span></td><td>ระบบต้องมีฟีเจอร์ AI ช่วยจับคู่/แนะนำชื่อวัตถุดิบขณะพนักงานรับล็อตใหม่ เพื่อป้องกันการบันทึกชื่อวัตถุดิบซ้ำซ้อนจากการสะกดต่างกัน</td></tr>
+            <tr><td class="id"><span class="req-id">FR-32</span></td><td>ระบบต้องมีฟีเจอร์ AI ช่วยตรวจสอบและเสนอ (ไม่ยืนยันเอง) ว่าล็อตใดควรถูกตัดเข้าสถานะไม่สด พร้อมเหตุผลประกอบ ให้เจ้าของร้านเป็นผู้ยืนยันขั้นสุดท้าย</td></tr>
+            <tr><td class="id"><span class="req-id">FR-33</span></td><td>ระบบต้องมีฟีเจอร์ AI สรุปจำนวนจานที่ยังทำได้และคอขวดของวัตถุดิบเป็นข้อความอ่านง่าย</td></tr>
+            <tr><td class="id"><span class="req-id">FR-34</span></td><td>ระบบต้องมีฟีเจอร์ AI สรุปแนวโน้มต้นทุนและกำไรรายสัปดาห์เป็นภาษาที่เข้าใจง่ายสำหรับเจ้าของร้าน</td></tr>
+            <tr><td class="id"><span class="req-id">FR-35</span></td><td>ระบบต้องมีฟีเจอร์ AI แนะนำปริมาณวัตถุดิบที่ควรเตรียมในตู้แช่เย็นแต่ละวัน โดยอ้างอิงยอดใช้เฉลี่ยย้อนหลังตามวันในสัปดาห์</td></tr>
+            <tr><td class="id"><span class="req-id">FR-36</span></td><td>ระบบต้องมีฟีเจอร์ AI แนะนำปริมาณวัตถุดิบที่ควรสั่งซื้อในรอบถัดไป พร้อมตัวเลขชัดเจนที่คำนวณจากยอดใช้เฉลี่ยและแนวโน้มการขาย</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="nfr">
+      <h2><span class="num">5.</span> ความต้องการที่ไม่ใช่เชิงฟังก์ชัน (Non-Functional Requirements)</h2>
+      <div class="section-rule"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="id-col">รหัส</th><th style="width:200px">คุณลักษณะ</th><th>รายละเอียด</th></tr></thead>
+          <tbody>
+            <tr><td class="id"><span class="req-id">NFR-01</span></td><td>Data Integrity</td><td>การตัดสต็อกและการรับล็อตวัตถุดิบต้องเป็นธุรกรรมแบบ atomic เพื่อป้องกันข้อมูลไม่ครบถ้วนหรือสต็อกติดลบ</td></tr>
+            <tr><td class="id"><span class="req-id">NFR-02</span></td><td>Security</td><td>ระบบต้องแบ่งสิทธิ์การเข้าถึงตามบทบาทผู้ใช้งาน (RBAC) อย่างชัดเจน และบัญชีพนักงาน/แคชเชียร์/แอดมินต้องผ่านการเข้าสู่ระบบก่อนใช้งานทุกครั้ง</td></tr>
+            <tr><td class="id"><span class="req-id">NFR-03</span></td><td>Performance</td><td>หน้าสั่งอาหารของลูกค้าและหน้าจอสถานะสต็อกของพนักงานต้องแสดงผลและอัปเดตข้อมูลได้ภายในเวลาไม่เกิน 2-3 วินาที เพื่อรองรับการใช้งานพร้อมกันหลายโต๊ะ</td></tr>
+            <tr><td class="id"><span class="req-id">NFR-04</span></td><td>Usability</td><td>หน้าจอสั่งอาหารของลูกค้าต้องใช้งานได้โดยไม่ต้องมีการอบรม เนื่องจากเป็นการใช้งานครั้งเดียวผ่าน QR Code</td></tr>
+            <tr><td class="id"><span class="req-id">NFR-05</span></td><td>Availability</td><td>ระบบต้องพร้อมให้บริการตลอดช่วงเวลาทำการของร้าน และมีผลกระทบต่อการสั่งอาหารของลูกค้าน้อยที่สุดหากเกิดความล่าช้าของฟีเจอร์ AI</td></tr>
+            <tr><td class="id"><span class="req-id">NFR-06</span></td><td>Scalability</td><td>ระบบต้องรองรับจำนวนโต๊ะและออเดอร์ที่เพิ่มขึ้นพร้อมกันได้โดยไม่กระทบความถูกต้องของการตัดสต็อก</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="uc-detail">
+      <h2><span class="num">6.</span> รายละเอียด Use Case สำคัญ</h2>
+      <div class="section-rule"></div>
+      <p class="lead">อธิบาย Use Case ที่มีความซับซ้อนเชิงตรรกะสูงหรือมีผลกระทบต่อความถูกต้องของข้อมูลมากที่สุด 6 รายการ</p>
+
+      <div class="uc-card">
+        <div class="uc-card-head"><span class="req-id">UC-01</span><span class="uc-title">พนักงานรับวัตถุดิบเข้าล็อตใหม่</span></div>
+        <dl>
+          <dt>Actor</dt><dd>พนักงาน</dd>
+          <dt>Precondition</dt><dd>พนักงานเข้าสู่ระบบแล้ว และมีวัตถุดิบพร้อมส่งเข้าคลัง</dd>
+          <dt>Main Flow</dt><dd>1. พนักงานกด "รับของเข้าใหม่" ระบบสร้างล็อตใหม่ (lot header)<br>2. พนักงานกด "เพิ่มสินค้า" ทีละชนิด กรอกชื่อวัตถุดิบ (ระบบช่วยแนะนำชื่อ) จำนวน/หน่วย ที่จัดเก็บ และต้นทุนต่อหน่วย<br>3. ทำซ้ำจนครบทุกชนิดในรอบนั้น<br>4. พนักงานกด "ยืนยันรับของ" ครั้งเดียว</dd>
+          <dt>Postcondition</dt><dd>ระบบบันทึกทุกรายการวัตถุดิบในล็อตนั้นเข้าคลังพร้อมกันแบบธุรกรรมเดียว อ้างอิงกลับไปยังล็อตเดียวกัน</dd>
+        </dl>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-card-head"><span class="req-id">UC-02</span><span class="uc-title">พนักงานโอนย้ายวัตถุดิบเข้าตู้แช่เย็น</span></div>
+        <dl>
+          <dt>Actor</dt><dd>พนักงาน</dd>
+          <dt>Precondition</dt><dd>มีวัตถุดิบคงเหลือในตู้แช่แข็งเพียงพอ</dd>
+          <dt>Main Flow</dt><dd>1. พนักงานประเมินปริมาณที่ต้องการดึงออก<br>2. กรอกจำนวนที่ดึงออกจริง<br>3. ระบบตัดปริมาณจากล็อตต้นทางในตู้แช่แข็ง และสร้างรายการใหม่ในตู้แช่เย็นโดยอ้างอิงกลับไปยังล็อตต้นทาง</dd>
+          <dt>Postcondition</dt><dd>วัตถุดิบพร้อมเสิร์ฟ (พอร์ชั่นต่อจาน) ถูกบันทึกเข้าตู้แช่เย็น และปริมาณในตู้แช่แข็งลดลงตามจริง</dd>
+        </dl>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-card-head"><span class="req-id">UC-03</span><span class="uc-title">ลูกค้าสั่งอาหารผ่าน QR Code</span></div>
+        <dl>
+          <dt>Actor</dt><dd>ลูกค้า, ระบบ</dd>
+          <dt>Precondition</dt><dd>โต๊ะมี QR Code ที่ยังไม่หมดอายุ (แคชเชียร์เปิดโต๊ะไว้แล้ว)</dd>
+          <dt>Main Flow</dt><dd>1. ลูกค้าสแกน QR เลือกจาน/จำนวน (ยังไม่ตัดสต็อก)<br>2. กด "สั่ง" และยืนยันซ้ำในป๊อปอัป (ยังไม่ตัดสต็อก)<br>3. เข้าสู่ช่วงเวลาผ่อนผัน 1 นาทีที่ยกเลิกได้ (ยังไม่ตัดสต็อก)<br>4. เมื่อครบเวลา ระบบยืนยันออเดอร์อัตโนมัติและตัดวัตถุดิบตามหลัก FIFO</dd>
+          <dt>Alternative Flow</dt><dd>หากวัตถุดิบไม่พอ ณ ขั้นตอนที่ 1 ระบบปฏิเสธออเดอร์ทันที หากสองออเดอร์แย่งวัตถุดิบชิ้นสุดท้ายพร้อมกัน ออเดอร์ที่ยืนยันได้ก่อนได้รับวัตถุดิบ อีกฝ่ายได้รับแจ้งเตือนว่าสินค้าหมด</dd>
+          <dt>Postcondition</dt><dd>ออเดอร์ถูกยืนยันและวัตถุดิบถูกตัดออกจากตู้แช่เย็นเรียบร้อย พนักงานเห็นออเดอร์เพื่อจัดเตรียม/เสิร์ฟ</dd>
+        </dl>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-card-head"><span class="req-id">UC-04</span><span class="uc-title">ระบบตัดวัตถุดิบเข้าสถานะไม่สดและแจ้งเตือนอัตโนมัติ</span></div>
+        <dl>
+          <dt>Actor</dt><dd>ระบบ/Timer</dd>
+          <dt>Precondition</dt><dd>มีวัตถุดิบที่ใกล้ถึงหรือถึงวันหมดอายุที่บันทึกไว้</dd>
+          <dt>Main Flow</dt><dd>1. ระบบตรวจสอบวันหมดอายุของทุกล็อตเป็นระยะ<br>2. เมื่อพ้นวันหมดอายุ ระบบตัดวัตถุดิบนั้นเข้าสถานะ "ไม่สด" โดยอัตโนมัติ<br>3. ระบบตรวจสอบปริมาณคงเหลือเทียบกับเกณฑ์ที่ตั้งไว้ หากต่ำกว่าเกณฑ์ ส่งแจ้งเตือนไปยังพนักงาน/เจ้าของร้านตามชนิดของเกณฑ์</dd>
+          <dt>Postcondition</dt><dd>คลังวัตถุดิบไม่สดมีรายการอัปเดต และผู้เกี่ยวข้องได้รับแจ้งเตือนตามเกณฑ์ที่กำหนด</dd>
+        </dl>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-card-head"><span class="req-id">UC-05</span><span class="uc-title">แคชเชียร์เปิด-ปิดโต๊ะด้วย QR Code</span></div>
+        <dl>
+          <dt>Actor</dt><dd>พนักงานแคชเชียร์, ระบบ</dd>
+          <dt>Precondition</dt><dd>โต๊ะอยู่ในสถานะว่าง (สำหรับเปิดโต๊ะ) หรือมีลูกค้าอยู่ (สำหรับปิดโต๊ะ)</dd>
+          <dt>Main Flow</dt><dd>1. แคชเชียร์กด "ขอ QR ใหม่" เมื่อลูกค้ามานั่งโต๊ะ<br>2. ระบบพิมพ์ QR Code และเริ่มนับเวลาใช้งาน (2 ชั่วโมง)<br>3. เมื่อลูกค้าเช็คบิลหรือครบเวลาใช้งาน แคชเชียร์/ระบบปิดโต๊ะ<br>4. ออเดอร์ที่ยังค้างรอยืนยัน ณ ขณะปิดโต๊ะถูกยกเลิกและคืนสต็อก ส่วนออเดอร์ที่ยืนยันแล้วไม่ได้รับผลกระทบ</dd>
+          <dt>Postcondition</dt><dd>โต๊ะกลับสู่สถานะว่าง พร้อมให้แคชเชียร์เปิดใช้งานรอบถัดไป</dd>
+        </dl>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-card-head"><span class="req-id">UC-06</span><span class="uc-title">เจ้าของร้านดูคำแนะนำสั่งซื้อวัตถุดิบจาก AI</span></div>
+        <dl>
+          <dt>Actor</dt><dd>เจ้าของร้าน/แอดมิน, ระบบ (AI)</dd>
+          <dt>Precondition</dt><dd>มีข้อมูลยอดใช้วัตถุดิบย้อนหลังเพียงพอต่อการคำนวณ</dd>
+          <dt>Main Flow</dt><dd>1. เจ้าของร้านเปิดหน้า "คำแนะนำสั่งซื้อ"<br>2. ระบบคำนวณปริมาณที่ควรสั่งจากยอดใช้เฉลี่ยย้อนหลังและแนวโน้มเทียบรอบก่อนหน้า<br>3. ระบบแสดงตัวเลขคำแนะนำที่ชัดเจนต่อวัตถุดิบแต่ละชนิด</dd>
+          <dt>Alternative Flow</dt><dd>หากข้อมูลย้อนหลังไม่เพียงพอ ระบบแจ้งตรง ๆ ว่ายังแนะนำไม่ได้ แทนการเดาตัวเลข</dd>
+          <dt>Postcondition</dt><dd>เจ้าของร้านได้รับคำแนะนำปริมาณสั่งซื้อประกอบการตัดสินใจ โดยการสั่งซื้อจริงยังคงเป็นการตัดสินใจของเจ้าของร้านเอง (ระบบไม่สั่งซื้ออัตโนมัติ)</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section id="data">
+      <h2><span class="num">7.</span> ความต้องการด้านข้อมูล (Data Requirements)</h2>
+      <div class="section-rule"></div>
+      <p class="lead">รายการข้อมูลหลักที่ระบบต้องจัดเก็บ อ้างอิงจากความสัมพันธ์ของ Functional Requirements ในหัวข้อ 4</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:190px">Entity</th><th>คำอธิบาย</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">ingredients</td><td>ข้อมูลวัตถุดิบแต่ละชนิด รวมถึงเกณฑ์แจ้งเตือนสต็อกต่ำ (reorder_threshold) และขนาดพอร์ชั่นมาตรฐานต่อจาน</td></tr>
+            <tr><td class="mono">storage_locations</td><td>ที่จัดเก็บ 2 แห่ง — Freezer และตู้แช่เย็น</td></tr>
+            <tr><td class="mono">stock_lots</td><td>ล็อตวัตถุดิบ ทั้ง lot header และ line item แต่ละรายการ พร้อมวันหมดอายุและต้นทุนต่อหน่วย</td></tr>
+            <tr><td class="mono">stock_movements</td><td>ประวัติการเคลื่อนไหวคลัง (รับเข้า / โอนย้าย / ตัดออก / ปรับปรุง) ใช้เป็นฐานข้อมูลสำหรับ AI คำนวณยอดใช้เฉลี่ย</td></tr>
+            <tr><td class="mono">waste_records</td><td>รายการวัตถุดิบที่ไม่สด รวมถึงรายการที่ AI เสนอแต่รอเจ้าของร้านยืนยัน (pending_review)</td></tr>
+            <tr><td class="mono">menu_items / menu_item_ingredients</td><td>ข้อมูลเมนูอาหารและสูตร (BOM) ที่ผูกกับปริมาณวัตถุดิบที่ต้องใช้ต่อจาน</td></tr>
+            <tr><td class="mono">dining_tables</td><td>สถานะโต๊ะปัจจุบัน (ว่าง / มีลูกค้า / ใกล้หมดเวลา / หมดเวลา / รอเก็บโต๊ะ)</td></tr>
+            <tr><td class="mono">qr_sessions</td><td>รอบการใช้งาน QR Code ต่อโต๊ะ ผูกกับเวลาที่เปิด/หมดอายุ และผู้เปิด (แคชเชียร์)</td></tr>
+            <tr><td class="mono">orders / order_items</td><td>ออเดอร์ของลูกค้า สถานะ (pending / confirmed / cancelled) ผูกกับ qr_session ที่สั่ง</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tech">
+      <h2><span class="num">8.</span> เทคโนโลยีที่ใช้พัฒนา</h2>
+      <div class="section-rule"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:190px">องค์ประกอบ</th><th>เทคโนโลยี</th></tr></thead>
+          <tbody>
+            <tr><td>Frontend</td><td>Next.js</td></tr>
+            <tr><td>Backend</td><td>Hono</td></tr>
+            <tr><td>Database</td><td>Cloudflare</td></tr>
+            <tr><td>Containerization</td><td>Docker</td></tr>
+            <tr><td>Design</td><td>Figma, Stitch</td></tr>
+            <tr><td>AI Tool (พัฒนา)</td><td>Claude, ChatGPT, Gemini</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="revisions">
+      <h2><span class="num">9.</span> ประวัติการแก้ไขเอกสาร</h2>
+      <div class="section-rule"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:100px">เวอร์ชัน</th><th style="width:130px">วันที่</th><th>รายละเอียด</th></tr></thead>
+          <tbody>
+            <tr><td>1.0</td><td>2569-07-14</td><td>จัดทำฉบับแรก โดยรวบรวมและปรับปรุงจากข้อเสนอโครงการเดิม ร่วมกับเอกสาร <span class="mono">rims_scope_lock_v2.md</span> และ <span class="mono">rims_uc_diagram_worksheet.md</span> ให้เป็นโครงสร้างสุดท้าย: 5 actor (รวม Kitchen Staff + Waiter เป็น "พนักงาน") และที่จัดเก็บ 2 แห่ง (รวม FREE/CHILL + ตู้พักละลาย เป็น "ตู้แช่เย็น")</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lead"><span class="pill">อ้างอิงจากส่วนที่ล็อกแล้วเท่านั้น</span> — รายการที่ยังอยู่ระหว่างพิจารณาใน worksheet (เช่น ขอบเขตการปรับแต่งเมนู, ขอบเขต semantic search ฝั่งลูกค้า) ไม่ได้นำมารวมในเอกสารฉบับนี้ เพื่อให้เนื้อหาสอดคล้องกับสิ่งที่ทีมยืนยันแล้วเท่านั้น</p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  เอกสารข้อกำหนดซอฟต์แวร์ฉบับนี้จัดทำขึ้นประกอบข้อเสนอโครงการ "ระบบบริหารจัดการคลังวัตถุดิบร้านชาบู (RIMS)" — นพกร อินเพ็ชร, ศิวกร สว่างอุระ, อชิรญา เขียวกันยะ · ที่ปรึกษาโครงการ: ดร.อภิวัฒน์ บุตรวงค์
+</footer>
